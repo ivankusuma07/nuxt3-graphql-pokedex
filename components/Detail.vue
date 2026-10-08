@@ -1,12 +1,13 @@
 <template>
   <div class="detail-page">
+    <div class="detail-toolbar">
+      <Button to="/" class="detail-back">
+        <ArrowLeft :size="16" class="detail-back-icon" />
+        Back
+      </Button>
+    </div>
+
     <div v-if="!poke" class="detail-container">
-      <div class="detail-top-bar">
-        <Button to="/" variant="ghost" size="sm">
-          <ArrowLeft :size="16" />
-          Back
-        </Button>
-      </div>
       <Loader v-if="loading" class="detail-state" :label="loadingLabel" />
       <div v-else class="detail-state">
         <p>{{ error ? `Couldn't load ${num(props.ids)}.` : `Pokémon ${num(props.ids)} not found.` }}</p>
@@ -17,13 +18,6 @@
       </div>
     </div>
     <div v-else class="detail-container">
-      <div class="detail-top-bar">
-        <Button to="/" variant="ghost" size="sm">
-          <ArrowLeft :size="16" />
-          Back
-        </Button>
-      </div>
-
       <nav class="detail-nav" aria-label="Pokémon navigation">
         <NuxtLink
           v-if="prevMon"
@@ -598,18 +592,36 @@ function onEvoError(e: any) {
 
 <style lang="postcss">
 .detail-page {
-  @apply min-h-screen flex justify-center items-start py-10 px-4;
+  @apply min-h-screen flex flex-col items-center py-6 px-4;
   background: var(--bg-primary);
+}
+
+.detail-toolbar {
+  @apply w-full max-w-2xl flex items-center mb-4;
+}
+
+.btn.detail-back {
+  @apply rounded-full pl-3 pr-4 py-2;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.btn.detail-back:hover {
+  opacity: 1;
+  background: var(--bg-evo-circle);
+}
+
+.detail-back-icon {
+  transition: transform 0.2s;
+}
+
+.detail-back:hover .detail-back-icon {
+  transform: translateX(-3px);
 }
 
 .detail-container {
   @apply w-full max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-2xl;
   background: var(--bg-secondary);
   box-shadow: 0 0 30px var(--shadow);
-}
-
-.detail-top-bar {
-  @apply flex items-center px-2 pt-1;
 }
 
 .detail-state {
@@ -619,7 +631,7 @@ function onEvoError(e: any) {
 }
 
 .detail-nav {
-  @apply flex items-center justify-between gap-2 px-2 pb-2;
+  @apply flex items-center justify-between gap-2 px-2 py-2;
 }
 
 .detail-nav-link {
