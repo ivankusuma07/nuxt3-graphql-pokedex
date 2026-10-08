@@ -2,17 +2,26 @@
   <div class="detail-page">
     <div v-if="!poke" class="detail-container">
       <div class="detail-top-bar">
-        <Button to="/" variant="ghost" size="sm">&larr; Back</Button>
+        <Button to="/" variant="ghost" size="sm">
+          <ArrowLeft :size="16" />
+          Back
+        </Button>
       </div>
       <Loader v-if="loading" class="detail-state" :label="loadingLabel" />
       <div v-else class="detail-state">
         <p>{{ error ? `Couldn't load ${num(props.ids)}.` : `Pokémon ${num(props.ids)} not found.` }}</p>
-        <Button v-if="error" variant="secondary" size="sm" @click="refresh()">Try again</Button>
+        <Button v-if="error" variant="secondary" size="sm" @click="refresh()">
+          <RotateCw :size="14" />
+          Try again
+        </Button>
       </div>
     </div>
     <div v-else class="detail-container">
       <div class="detail-top-bar">
-        <Button to="/" variant="ghost" size="sm">&larr; Back</Button>
+        <Button to="/" variant="ghost" size="sm">
+          <ArrowLeft :size="16" />
+          Back
+        </Button>
       </div>
 
       <nav class="detail-nav" aria-label="Pokémon navigation">
@@ -22,7 +31,7 @@
           class="detail-nav-link"
           title="Previous (←)"
         >
-          <span class="detail-nav-arrow">&lsaquo;</span>
+          <ChevronLeft :size="20" class="detail-nav-arrow" />
           <span class="detail-nav-text">
             <span class="detail-nav-num">{{ num(prevMon.id) }}</span>
             <span class="detail-nav-name">{{ capitalize(prevMon.name) }}</span>
@@ -39,7 +48,7 @@
             <span class="detail-nav-num">{{ num(nextMon.id) }}</span>
             <span class="detail-nav-name">{{ capitalize(nextMon.name) }}</span>
           </span>
-          <span class="detail-nav-arrow">&rsaquo;</span>
+          <ChevronRight :size="20" class="detail-nav-arrow" />
         </NuxtLink>
       </nav>
 
@@ -119,7 +128,7 @@
           <template v-if="pokemonInChain.children.length === 1">
             <template v-for="child in pokemonInChain.children" :key="child.pokemon.id">
               <div class="evo-condition">
-                <div class="evo-arrow">&darr;</div>
+                <div class="evo-arrow"><ArrowDown :size="18" /></div>
                 <div class="evo-trigger">{{ evoTriggerText(child.evo) }}</div>
               </div>
               <div class="evo-node">
@@ -132,7 +141,7 @@
               </div>
               <template v-for="gc in child.grandchildren" :key="gc.pokemon.id">
                 <div class="evo-condition">
-                  <div class="evo-arrow">&darr;</div>
+                  <div class="evo-arrow"><ArrowDown :size="18" /></div>
                   <div class="evo-trigger">{{ evoTriggerText(gc.evo) }}</div>
                 </div>
                 <div class="evo-node">
@@ -147,7 +156,7 @@
             </template>
           </template>
           <template v-else>
-            <div class="evo-branch-indicator">&darr;</div>
+            <div class="evo-branch-indicator"><ArrowDown :size="18" /></div>
             <div class="evo-branch-grid">
               <div v-for="child in pokemonInChain.children" :key="child.pokemon.id" class="evo-branch-item">
                 <div class="evo-branch-condition">{{ evoTriggerText(child.evo) }}</div>
@@ -271,6 +280,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ArrowDown, ArrowLeft, ChevronLeft, ChevronRight, RotateCw } from '@lucide/vue'
 import { GET_DETAIL_POKEMON } from '~~/api/pokeList'
 import img from '@/assets/img/pokedex_logo.png'
 
@@ -627,7 +637,7 @@ function onEvoError(e: any) {
 }
 
 .detail-nav-arrow {
-  @apply text-2xl leading-none;
+  @apply shrink-0;
 }
 
 .detail-nav-text {
@@ -791,7 +801,7 @@ function onEvoError(e: any) {
 }
 
 .evo-arrow {
-  @apply text-lg leading-none;
+  @apply flex justify-center;
   color: var(--text-secondary);
 }
 
@@ -802,7 +812,7 @@ function onEvoError(e: any) {
 }
 
 .evo-branch-indicator {
-  @apply text-center text-lg py-1;
+  @apply flex justify-center py-1;
   color: var(--text-secondary);
 }
 

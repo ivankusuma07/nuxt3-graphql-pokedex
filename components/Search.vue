@@ -2,9 +2,7 @@
   <div class="max-w-md mx-auto mb-10 p-3">
     <div class="search-bar">
       <div class="search-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
+        <SearchIcon :size="20" />
       </div>
       <input v-model="searchByName" class="search-input" type="text" id="search" placeholder="Search pokemon.." />
     </div>
@@ -12,6 +10,7 @@
 </template>
 
 <script lang="ts" setup>
+import { Search as SearchIcon } from '@lucide/vue'
 import _ from 'lodash'
 const searchByName = ref('')
 

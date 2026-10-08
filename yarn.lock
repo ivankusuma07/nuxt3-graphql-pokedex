@@ -432,6 +432,11 @@
   resolved "https://registry.npmjs.org/@kwsites/promise-deferred/-/promise-deferred-1.1.1.tgz"
   integrity sha512-GaHYm+c0O9MjZRu0ongGBRbinu8gVAMd2UZjji6jVmqKtZluZnptXGWhz1E8j8D2HJ3f/yMxKAUC0b+57wncIw==
 
+"@lucide/vue@^1.52.0":
+  version "1.52.0"
+  resolved "https://registry.npmjs.org/@lucide/vue/-/vue-1.52.0.tgz"
+  integrity sha512-Gwr6c14jhY6BscoFU+B9OKsr7lg8RTAKOLgW0e61kkFwkt9Q7CZmB9AyJcvhoqapEJgRg2bFoeAcO+cqpgKzEQ==
+
 "@mapbox/node-pre-gyp@^2.0.0":
   version "2.0.3"
   resolved "https://registry.npmjs.org/@mapbox/node-pre-gyp/-/node-pre-gyp-2.0.3.tgz"
@@ -5517,7 +5522,7 @@ vue-router@^4.6.0, vue-router@^4.6.4:
   dependencies:
     "@vue/devtools-api" "^6.6.4"
 
-"vue@^2.6.0 || ^3.1.0", "vue@^2.7.0 || ^3.2.25", vue@^3.0.0, "vue@^3.0.0-0 || ^2.6.0", vue@^3.1.0, vue@^3.2.25, vue@^3.3.4, vue@^3.5.0, vue@^3.5.34, vue@>=3.5.18, vue@3.5.38:
+"vue@^2.6.0 || ^3.1.0", "vue@^2.7.0 || ^3.2.25", vue@^3.0.0, "vue@^3.0.0-0 || ^2.6.0", vue@^3.1.0, vue@^3.2.25, vue@^3.3.4, vue@^3.5.0, vue@^3.5.34, vue@>=3.0.1, vue@>=3.5.18, vue@3.5.38:
   version "3.5.38"
   resolved "https://registry.npmjs.org/vue/-/vue-3.5.38.tgz"
   integrity sha512-vAMKHfImQlYSy0C+PBue4s3ERZ2xGKfgZg5GXAsLInq1dyh2H78ILVP5sK0KPFPVW4kv+OGCIvBEondcjpZp7A==

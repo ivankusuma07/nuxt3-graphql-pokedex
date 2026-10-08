@@ -6,7 +6,10 @@
     <Loader v-if="loading" class="py-24" label="Catching Pokémon..." />
     <p v-else-if="error && !pokemon.length" class="list-message">
       Couldn't load Pokémon.
-      <Button variant="ghost" size="sm" @click="fetchPage(true)">Try again</Button>
+      <Button variant="ghost" size="sm" @click="fetchPage(true)">
+        <RotateCw :size="14" />
+        Try again
+      </Button>
     </p>
     <p v-else-if="!pokemon.length" class="list-message">
       No Pokémon found for "{{ searchTerm }}".
@@ -16,7 +19,8 @@
       <div v-if="hasMore || error" class="flex justify-center pt-4 pb-16">
         <Button :disabled="loadingMore" class="load-more" @click="fetchPage(false)">
           <Loader v-if="loadingMore" size="sm" label="Loading..." />
-          <template v-else>{{ error ? 'Retry' : 'Load more' }}</template>
+          <template v-else-if="error"><RotateCw :size="16" /> Retry</template>
+          <template v-else><ChevronDown :size="16" /> Load more</template>
         </Button>
       </div>
     </template>
@@ -24,6 +28,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ChevronDown, RotateCw } from '@lucide/vue'
 import { GET_POKEMON_LIST, GET_POKEMON_LIST_BY_NAME } from '~~/api/pokeList'
 
 const PAGE_SIZE = 20

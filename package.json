@@ -19,6 +19,7 @@
     "yarn": "1.22.19"
   },
   "dependencies": {
+    "@lucide/vue": "^1.52.0",
     "gsap": "^3.11.3",
     "is-docker": "^3.0.0"
   },
