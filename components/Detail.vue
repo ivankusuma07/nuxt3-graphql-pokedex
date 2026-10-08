@@ -5,6 +5,34 @@
         <Button to="/" variant="ghost" size="sm">&larr; Back</Button>
       </div>
 
+      <nav class="detail-nav" aria-label="Pokémon navigation">
+        <NuxtLink
+          v-if="prevMon"
+          :to="`/detail/${prevMon.id}`"
+          class="detail-nav-link"
+          title="Previous (←)"
+        >
+          <span class="detail-nav-arrow">&lsaquo;</span>
+          <span class="detail-nav-text">
+            <span class="detail-nav-num">{{ num(prevMon.id) }}</span>
+            <span class="detail-nav-name">{{ capitalize(prevMon.name) }}</span>
+          </span>
+        </NuxtLink>
+        <span v-else />
+        <NuxtLink
+          v-if="nextMon"
+          :to="`/detail/${nextMon.id}`"
+          class="detail-nav-link detail-nav-next"
+          title="Next (→)"
+        >
+          <span class="detail-nav-text">
+            <span class="detail-nav-num">{{ num(nextMon.id) }}</span>
+            <span class="detail-nav-name">{{ capitalize(nextMon.name) }}</span>
+          </span>
+          <span class="detail-nav-arrow">&rsaquo;</span>
+        </NuxtLink>
+      </nav>
+
       <div :class="`detail-header ${primaryType}-bg`">
         <div class="detail-sprite">
           <img :src="sprite" @error="onError" width="300" height="300" alt="" />
@@ -247,6 +275,19 @@ const variables = { id: props.ids }
 const { data } = await useAsyncQuery(GET_DETAIL_POKEMON, variables)
 
 const poke = computed(() => data.value?.pokemon?.[0] || null)
+const prevMon = computed(() => data.value?.prev?.[0] || null)
+const nextMon = computed(() => data.value?.next?.[0] || null)
+
+// Arrow keys step through the Pokédex, unless the user is typing somewhere
+function onKeydown(e: KeyboardEvent) {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  const target = e.target as HTMLElement | null
+  if (target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName || '')) return
+  const mon = e.key === 'ArrowLeft' ? prevMon.value : e.key === 'ArrowRight' ? nextMon.value : null
+  if (mon) navigateTo(`/detail/${mon.id}`)
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 const sprite = computed(() => {
   if (!poke.value) return img
@@ -524,6 +565,41 @@ function onEvoError(e: any) {
 
 .detail-top-bar {
   @apply flex items-center px-2 pt-1;
+}
+
+.detail-nav {
+  @apply flex items-center justify-between gap-2 px-2 pb-2;
+}
+
+.detail-nav-link {
+  @apply flex items-center gap-2 min-w-0 px-3 py-1.5 rounded-lg no-underline transition-colors;
+  color: var(--text-secondary);
+}
+
+.detail-nav-link:hover {
+  background: var(--bg-evo-circle);
+  color: var(--text-primary);
+}
+
+.detail-nav-next {
+  @apply text-right;
+}
+
+.detail-nav-arrow {
+  @apply text-2xl leading-none;
+}
+
+.detail-nav-text {
+  @apply flex flex-col min-w-0;
+}
+
+.detail-nav-num {
+  @apply text-xs font-bold;
+  color: var(--text-muted);
+}
+
+.detail-nav-name {
+  @apply text-sm font-semibold truncate;
 }
 
 .detail-header {

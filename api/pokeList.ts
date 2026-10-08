@@ -47,6 +47,15 @@ export const GET_POKEMON_LIST_BY_NAME = gql`
 
 export const GET_DETAIL_POKEMON = gql`
   query pokeAPIqueryDetail($id: Int!) {
+    # IDs aren't contiguous (alternate forms start at 10001), so look up the real neighbours
+    prev: pokemon_v2_pokemon(where: { id: { _lt: $id } }, order_by: { id: desc }, limit: 1) {
+      id
+      name
+    }
+    next: pokemon_v2_pokemon(where: { id: { _gt: $id } }, order_by: { id: asc }, limit: 1) {
+      id
+      name
+    }
     pokemon: pokemon_v2_pokemon(where: { id: { _eq: $id } }) {
       name
       id
