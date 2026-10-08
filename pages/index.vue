@@ -29,6 +29,7 @@ import { GET_POKEMON_LIST, GET_POKEMON_LIST_BY_NAME } from '~~/api/pokeList'
 const PAGE_SIZE = 20
 
 const { clients } = useApollo()
+const { remember } = usePokemonNames()
 
 const pokemon = ref<any[]>([])
 const searchTerm = ref('')
@@ -62,6 +63,7 @@ async function fetchPage(reset: boolean) {
     const { data } = await clients!.default.query({ query, variables })
     if (id !== requestId) return
     const page = data?.pokemon ?? []
+    remember(page)
     pokemon.value = [...pokemon.value, ...page]
     hasMore.value = page.length === PAGE_SIZE
   } catch (e) {

@@ -4,7 +4,7 @@
       <div class="detail-top-bar">
         <Button to="/" variant="ghost" size="sm">&larr; Back</Button>
       </div>
-      <Loader v-if="loading" class="detail-state" :label="`Loading ${num(props.ids)}...`" />
+      <Loader v-if="loading" class="detail-state" :label="loadingLabel" />
       <div v-else class="detail-state">
         <p>{{ error ? `Couldn't load ${num(props.ids)}.` : `Pokémon ${num(props.ids)} not found.` }}</p>
         <Button v-if="error" variant="secondary" size="sm" @click="refresh()">Try again</Button>
@@ -290,6 +290,28 @@ const loading = computed(() => status.value === 'idle' || status.value === 'pend
 const poke = computed(() => data.value?.pokemon?.[0] || null)
 const prevMon = computed(() => data.value?.prev?.[0] || null)
 const nextMon = computed(() => data.value?.next?.[0] || null)
+
+// Remember the names this page knows about, so navigating to any of them can
+// show "Loading Name (#id)..." while that Pokémon is fetched
+const { names, remember } = usePokemonNames()
+watch(
+  data,
+  () => {
+    const species = poke.value?.specy?.evo?.pokemon_v2_pokemonspecies || []
+    remember([
+      poke.value,
+      prevMon.value,
+      nextMon.value,
+      ...species.map((s: any) => ({ id: s.mons?.[0]?.id, name: s.name }))
+    ])
+  },
+  { immediate: true }
+)
+
+const loadingLabel = computed(() => {
+  const name = names.value[props.ids]
+  return name ? `Loading ${capitalize(name)} (${num(props.ids)})...` : `Loading ${num(props.ids)}...`
+})
 
 // Arrow keys step through the Pokédex, unless the user is typing somewhere
 function onKeydown(e: KeyboardEvent) {
