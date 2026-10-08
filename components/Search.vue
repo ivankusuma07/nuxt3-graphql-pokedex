@@ -12,40 +12,17 @@
 </template>
 
 <script lang="ts" setup>
-import { GET_POKEMON_LIST_BY_NAME, GET_POKEMON_LIST } from '~~/api/pokeList'
-
 import _ from 'lodash'
 const searchByName = ref('')
 
-let data = ref([])
-const emit = defineEmits(['data-searched'])
-watch(
-  () => searchByName.value,
-  () => {
-    console.log(searchByName.value)
-    tests(searchByName.value)
-  }
-)
+const emit = defineEmits<{ search: [name: string] }>()
 
-async function search(name: string) {
-  // console.log('test')
-  // name
-  console.log('nama ', name)
-  let variables = { name: `%${name}%` }
-  const variables2 = { limit: 10 }
-  if (name === '' || name === null) {
-    ;({ data } = await useAsyncQuery(GET_POKEMON_LIST, variables2))
-  } else {
-    ;({ data } = await useAsyncQuery(GET_POKEMON_LIST_BY_NAME, variables))
-  }
-
-  console.log('data from graphql ', data)
-  emit('data-searched', data.value)
-}
-
-const tests = _.debounce(async (value: any) => {
-  search(value)
+const emitSearch = _.debounce((value: string) => {
+  emit('search', value.trim())
 }, 600)
+
+watch(searchByName, (value) => emitSearch(value))
+onBeforeUnmount(() => emitSearch.cancel())
 </script>
 
 <style lang="postcss">

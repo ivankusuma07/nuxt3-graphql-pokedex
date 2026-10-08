@@ -1,8 +1,8 @@
 import gql from 'graphql-tag'
 
 export const GET_POKEMON_LIST = gql`
-  query pokeAPIquery($limit: Int!) {
-    pokemon: pokemon_v2_pokemon(limit: $limit) {
+  query pokeAPIquery($limit: Int!, $offset: Int = 0) {
+    pokemon: pokemon_v2_pokemon(limit: $limit, offset: $offset, order_by: { id: asc }) {
       id
       name
       order
@@ -21,8 +21,13 @@ export const GET_POKEMON_LIST = gql`
 `
 
 export const GET_POKEMON_LIST_BY_NAME = gql`
-  query pokeAPIquerySearch($name: String!) {
-    pokemon: pokemon_v2_pokemon(where: { name: { _ilike: $name } }) {
+  query pokeAPIquerySearch($name: String!, $limit: Int!, $offset: Int = 0) {
+    pokemon: pokemon_v2_pokemon(
+      where: { name: { _ilike: $name } }
+      limit: $limit
+      offset: $offset
+      order_by: { id: asc }
+    ) {
       id
       name
       order

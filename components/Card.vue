@@ -8,7 +8,7 @@
       class="flex flex-row flex-wrap justify-center gap-10 fade-slow"
       v-if="show"
     >
-      <div v-for="(mons, index) in props.datas" :key="mons.id" :data-index="index">
+      <div v-for="mons in props.datas" :key="mons.id">
         <nuxt-link :to="`/detail/${mons.id}`" no-prefetch>
           <div :class="`card ${mons.type[0].pokemon_v2_type.name}-bg`">
             <div class="poke-img">
@@ -114,13 +114,20 @@ function beforeEnter(el) {
   el.style.transform = "translateX(-100px)";
 }
 
+// Stagger relative to the batch of cards entering together, so cards appended
+// by "load more" animate in right away instead of waiting on their list index.
+let enterBatchIndex = 0;
+
 function onEnter(el, done) {
+  if (enterBatchIndex === 0) {
+    setTimeout(() => (enterBatchIndex = 0));
+  }
   gsap.to(el, {
     opacity: 1,
     x: 0,
     duration: 0.5,
     onComplete: done,
-    delay: el.dataset.index * 0.1,
+    delay: enterBatchIndex++ * 0.1,
   });
 }
 
