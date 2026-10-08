@@ -1,6 +1,16 @@
 <template>
-  <div class="detail-page" v-if="poke">
-    <div class="detail-container">
+  <div class="detail-page">
+    <div v-if="!poke" class="detail-container">
+      <div class="detail-top-bar">
+        <Button to="/" variant="ghost" size="sm">&larr; Back</Button>
+      </div>
+      <Loader v-if="loading" class="detail-state" :label="`Loading ${num(props.ids)}...`" />
+      <div v-else class="detail-state">
+        <p>{{ error ? `Couldn't load ${num(props.ids)}.` : `Pokémon ${num(props.ids)} not found.` }}</p>
+        <Button v-if="error" variant="secondary" size="sm" @click="refresh()">Try again</Button>
+      </div>
+    </div>
+    <div v-else class="detail-container">
       <div class="detail-top-bar">
         <Button to="/" variant="ghost" size="sm">&larr; Back</Button>
       </div>
@@ -271,8 +281,11 @@ const props = defineProps({
   }
 })
 
+// Lazy so the page renders straight away and shows a loader while the next
+// Pokémon is fetched, instead of holding the previous one on screen.
 const variables = { id: props.ids }
-const { data } = await useAsyncQuery(GET_DETAIL_POKEMON, variables)
+const { data, status, error, refresh } = useLazyAsyncQuery(GET_DETAIL_POKEMON, variables)
+const loading = computed(() => status.value === 'idle' || status.value === 'pending')
 
 const poke = computed(() => data.value?.pokemon?.[0] || null)
 const prevMon = computed(() => data.value?.prev?.[0] || null)
@@ -565,6 +578,12 @@ function onEvoError(e: any) {
 
 .detail-top-bar {
   @apply flex items-center px-2 pt-1;
+}
+
+.detail-state {
+  @apply flex flex-col items-center justify-center gap-3 text-center;
+  min-height: 60vh;
+  color: var(--text-secondary);
 }
 
 .detail-nav {
