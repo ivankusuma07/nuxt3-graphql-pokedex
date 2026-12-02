@@ -46,9 +46,58 @@
         </NuxtLink>
       </nav>
 
-      <div :class="`detail-header ${primaryType}-bg`">
-        <div class="detail-sprite">
-          <img :src="sprite" @error="onError" width="300" height="300" alt="" />
+      <div class="detail-layout">
+      <div class="detail-hero">
+      <div class="detail-header" :style="{ '--type-color': `var(--${primaryType})` }">
+        <div class="detail-sprite" :class="{ 'is-animated': showAnimated }">
+          <img
+            :key="spriteSrc"
+            :src="spriteSrc"
+            @load="onSpriteLoad"
+            @error="onSpriteError"
+            :alt="`${capitalizedName}${shiny ? ' (shiny)' : ''}`"
+          />
+        </div>
+        <div class="sprite-controls">
+          <div v-if="hasAnimated" class="sprite-segment" role="group" aria-label="Sprite style">
+            <button
+              type="button"
+              :class="{ active: showAnimated }"
+              :aria-pressed="showAnimated"
+              @click="spriteMode = 'animated'"
+            >
+              Animated
+            </button>
+            <button
+              type="button"
+              :class="{ active: !showAnimated }"
+              :aria-pressed="!showAnimated"
+              @click="spriteMode = 'artwork'"
+            >
+              Artwork
+            </button>
+          </div>
+          <button
+            type="button"
+            class="sprite-toggle"
+            :class="{ active: shiny }"
+            :aria-pressed="shiny"
+            title="Shiny"
+            @click="shiny = !shiny"
+          >
+            <Sparkles :size="16" />
+          </button>
+          <button
+            v-if="showAnimated && hasBack"
+            type="button"
+            class="sprite-toggle"
+            :class="{ active: back }"
+            :aria-pressed="back"
+            title="Turn around"
+            @click="back = !back"
+          >
+            <Repeat :size="16" />
+          </button>
         </div>
       </div>
 
@@ -76,8 +125,30 @@
           </div>
         </div>
       </div>
+      </div>
 
-      <section class="detail-section" v-if="poke.stats?.length">
+      <div class="detail-panel">
+      <div class="detail-tabs" role="tablist" aria-label="Pokémon details">
+        <button
+          v-for="t in tabs"
+          :key="t.id"
+          type="button"
+          role="tab"
+          class="detail-tab"
+          :class="{ active: activeTab === t.id }"
+          :aria-selected="activeTab === t.id"
+          @click="tab = t.id"
+        >
+          {{ t.label }}
+        </button>
+      </div>
+
+      <section class="detail-section" v-if="flavorText" v-show="activeTab === 'about'">
+        <h2 class="section-title">Pokédex Entry</h2>
+        <p class="flavor-text">{{ flavorText }}</p>
+      </section>
+
+      <section class="detail-section" v-if="poke.stats?.length" v-show="activeTab === 'stats'">
         <h2 class="section-title">Stats</h2>
         <div class="stats-grid">
           <div v-for="s in poke.stats" :key="s.stat.name" class="stat-row">
@@ -96,7 +167,7 @@
         </div>
       </section>
 
-      <section class="detail-section" v-if="poke.abilities?.length">
+      <section class="detail-section" v-if="poke.abilities?.length" v-show="activeTab === 'about'">
         <h2 class="section-title">Abilities</h2>
         <div class="abilities-list">
           <div v-for="a in poke.abilities" :key="a.ability.name" class="ability-item">
@@ -108,9 +179,9 @@
         </div>
       </section>
 
-      <section class="detail-section" v-if="pokemonInChain">
+      <section class="detail-section" v-if="pokemonInChain" v-show="activeTab === 'evolution'">
         <h2 class="section-title">Evolution Chain</h2>
-        <div class="evo-chain-flow">
+        <div class="evo-chain-flow" :class="{ 'is-branched': pokemonInChain.children.length > 1 }">
           <div class="evo-node">
             <nuxt-link :to="`/detail/${pokemonInChain.base.id}`" class="evo-link">
               <div class="evo-img-wrapper">
@@ -122,7 +193,7 @@
           <template v-if="pokemonInChain.children.length === 1">
             <template v-for="child in pokemonInChain.children" :key="child.pokemon.id">
               <div class="evo-condition">
-                <div class="evo-arrow"><ArrowDown :size="18" /></div>
+                <div class="evo-arrow"><ArrowDown :size="18" class="evo-arrow-down" /><ArrowRight :size="18" class="evo-arrow-right" /></div>
                 <div class="evo-trigger">{{ evoTriggerText(child.evo) }}</div>
               </div>
               <div class="evo-node">
@@ -135,7 +206,7 @@
               </div>
               <template v-for="gc in child.grandchildren" :key="gc.pokemon.id">
                 <div class="evo-condition">
-                  <div class="evo-arrow"><ArrowDown :size="18" /></div>
+                  <div class="evo-arrow"><ArrowDown :size="18" class="evo-arrow-down" /><ArrowRight :size="18" class="evo-arrow-right" /></div>
                   <div class="evo-trigger">{{ evoTriggerText(gc.evo) }}</div>
                 </div>
                 <div class="evo-node">
@@ -166,7 +237,7 @@
         </div>
       </section>
 
-      <section class="detail-section" v-if="typeEffectiveness.length">
+      <section class="detail-section" v-if="typeEffectiveness.length" v-show="activeTab === 'stats'">
         <h2 class="section-title">Type Effectiveness</h2>
         <div class="effectiveness-grid">
           <div
@@ -181,7 +252,7 @@
         </div>
       </section>
 
-      <section class="detail-section" v-if="poke.moves?.length">
+      <section class="detail-section" v-if="poke.moves?.length" v-show="activeTab === 'moves'">
         <h2 class="section-title">Moves</h2>
         <div class="moves-table-wrapper">
           <table class="moves-table">
@@ -213,12 +284,7 @@
         </div>
       </section>
 
-      <section class="detail-section" v-if="flavorText">
-        <h2 class="section-title">Pokédex Entry</h2>
-        <p class="flavor-text">{{ flavorText }}</p>
-      </section>
-
-      <section class="detail-section">
+      <section class="detail-section" v-show="activeTab === 'about'">
         <h2 class="section-title">Breeding</h2>
         <div class="breeding-grid">
           <div class="breeding-item">
@@ -253,7 +319,7 @@
         </div>
       </section>
 
-      <section class="detail-section" v-if="forms.length">
+      <section class="detail-section" v-if="forms.length" v-show="activeTab === 'evolution'">
         <h2 class="section-title">Forms</h2>
         <div class="forms-grid">
           <div v-for="f in forms" :key="f.form_name || f.name" class="form-item">
@@ -269,12 +335,14 @@
           </div>
         </div>
       </section>
+      </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ArrowDown, ArrowLeft, ChevronLeft, ChevronRight, RotateCw } from '@lucide/vue'
+import { ArrowDown, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Repeat, RotateCw, Sparkles } from '@lucide/vue'
 import { GET_DETAIL_POKEMON } from '~~/api/pokeList'
 import img from '@/assets/img/pokedex_logo.png'
 
@@ -328,11 +396,79 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
-const sprite = computed(() => {
-  if (!poke.value) return img
-  const sprites = poke.value.image?.[0]?.sprites
-  return sprites?.other?.['official-artwork']?.front_default || img
+// Sprite viewer: animated (Showdown / Gen V GIFs) or official artwork,
+// with shiny and front/back toggles. URLs come from the GraphQL sprite data.
+const spriteMode = ref<'animated' | 'artwork'>('animated')
+const shiny = ref(false)
+const back = ref(false)
+const brokenSprites = ref(new Set<string>())
+
+const spriteData = computed(() => {
+  const raw = poke.value?.image?.[0]?.sprites
+  if (!raw) return null
+  if (typeof raw !== 'string') return raw
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
 })
+
+const animatedSources = (key: string): string[] => {
+  const sp = spriteData.value
+  return [
+    sp?.other?.showdown?.[key],
+    sp?.versions?.['generation-v']?.['black-white']?.animated?.[key]
+  ].filter(Boolean)
+}
+
+const usable = (urls: string[]) => urls.find((u) => !brokenSprites.value.has(u))
+
+const hasAnimated = computed(() => !!usable(animatedSources('front_default')))
+const hasBack = computed(() => !!usable(animatedSources('back_default')))
+const showAnimated = computed(() => spriteMode.value === 'animated' && hasAnimated.value)
+
+const spriteSrc = computed(() => {
+  if (!poke.value) return img
+  if (showAnimated.value) {
+    const side = back.value && hasBack.value ? 'back' : 'front'
+    const src =
+      usable(animatedSources(`${side}_${shiny.value ? 'shiny' : 'default'}`)) ||
+      usable(animatedSources(`${side}_default`))
+    if (src) return src
+  }
+  const art = spriteData.value?.other?.['official-artwork']
+  return usable([shiny.value && art?.front_shiny, art?.front_default].filter(Boolean)) || img
+})
+
+// GIFs come in all sizes, so scale each one up crisply to a similar footprint
+function onSpriteLoad(e: Event) {
+  const el = e.target as HTMLImageElement
+  if (!showAnimated.value) return
+  const largest = Math.max(el.naturalWidth, el.naturalHeight) || 1
+  el.style.width = `${el.naturalWidth * Math.min(3, 180 / largest)}px`
+}
+
+function onSpriteError() {
+  if (spriteSrc.value === img) return
+  brokenSprites.value = new Set(brokenSprites.value).add(spriteSrc.value)
+}
+
+// Tabs keep the page short: only one group of sections shows at a time
+type TabId = 'about' | 'stats' | 'evolution' | 'moves'
+const tab = ref<TabId>('about')
+const tabs = computed(() => {
+  const list: { id: TabId; label: string }[] = [
+    { id: 'about', label: 'About' },
+    { id: 'stats', label: 'Stats' }
+  ]
+  if (pokemonInChain.value || forms.value.length) list.push({ id: 'evolution', label: 'Evolution' })
+  if (poke.value?.moves?.length) list.push({ id: 'moves', label: 'Moves' })
+  return list
+})
+const activeTab = computed(() =>
+  tabs.value.some((t) => t.id === tab.value) ? tab.value : 'about'
+)
 
 const capitalizedName = computed(() => {
   if (!poke.value) return ''
@@ -579,11 +715,6 @@ const num = (order: number) => {
   return `#${order}`
 }
 
-function onError(e: any) {
-  e.target.src = img
-  e.target.style = 'margin-top: 30px;'
-}
-
 function onEvoError(e: any) {
   e.target.src = img
   e.target.style = 'width: 80px; height: 80px;'
@@ -597,7 +728,7 @@ function onEvoError(e: any) {
 }
 
 .detail-toolbar {
-  @apply w-full max-w-2xl flex items-center mb-4;
+  @apply w-full max-w-5xl flex items-center mb-4;
 }
 
 .btn.detail-back {
@@ -619,7 +750,7 @@ function onEvoError(e: any) {
 }
 
 .detail-container {
-  @apply w-full max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-2xl;
+  @apply w-full max-w-5xl mx-auto rounded-2xl overflow-hidden shadow-2xl;
   background: var(--bg-secondary);
   box-shadow: 0 0 30px var(--shadow);
 }
@@ -665,18 +796,121 @@ function onEvoError(e: any) {
   @apply text-sm font-semibold truncate;
 }
 
+.detail-layout {
+  @apply lg:grid lg:items-start;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.detail-hero {
+  @apply lg:sticky lg:top-4;
+}
+
+.detail-panel {
+  @apply border-t lg:border-t-0 lg:border-l;
+  border-color: var(--border-color);
+}
+
 .detail-header {
-  @apply flex justify-center items-center p-8;
-  min-height: 300px;
+  @apply relative flex flex-col justify-center items-center gap-3 px-6 pt-6 pb-4;
+  background: linear-gradient(
+    200deg,
+    var(--type-color),
+    color-mix(in srgb, var(--type-color) 35%, var(--bg-secondary))
+  );
+}
+
+.detail-sprite {
+  @apply flex items-end justify-center;
+  height: 220px;
 }
 
 .detail-sprite img {
-  @apply drop-shadow-2xl;
-  image-rendering: auto;
+  @apply drop-shadow-2xl max-h-full;
+  width: 220px;
+  object-fit: contain;
+  animation: sprite-float 3s ease-in-out infinite;
+}
+
+.detail-sprite.is-animated img {
+  image-rendering: pixelated;
+  max-width: 100%;
+  animation: none;
+}
+
+@keyframes sprite-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-sprite img { animation: none; }
+}
+
+.sprite-controls {
+  @apply flex items-center gap-2;
+}
+
+.sprite-segment {
+  @apply flex rounded-full p-0.5;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.sprite-segment button,
+.sprite-toggle {
+  @apply text-xs font-semibold rounded-full transition-colors cursor-pointer;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.sprite-segment button {
+  @apply px-3 py-1;
+}
+
+.sprite-segment button.active {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1f2937;
+}
+
+.sprite-toggle {
+  @apply flex items-center justify-center w-8 h-8;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.sprite-toggle:hover,
+.sprite-segment button:not(.active):hover {
+  color: #fff;
+}
+
+.sprite-toggle.active {
+  background: rgba(255, 255, 255, 0.9);
+  color: #d97706;
+}
+
+.detail-tabs {
+  @apply flex gap-1 px-4 pt-3 border-b overflow-x-auto overflow-y-hidden;
+  border-color: var(--border-color);
+}
+
+.detail-tab {
+  @apply px-4 py-2 text-sm font-semibold border-b-2 border-transparent transition-colors whitespace-nowrap cursor-pointer;
+  color: var(--text-secondary);
+  margin-bottom: -1px;
+}
+
+.detail-tab:hover {
+  color: var(--text-primary);
+}
+
+.detail-tab.active {
+  color: var(--text-primary);
+  border-color: currentColor;
+}
+
+.detail-panel .detail-section {
+  @apply border-t-0 pb-2;
 }
 
 .detail-body {
-  @apply text-center px-6 py-6;
+  @apply text-center px-6 py-5;
 }
 
 .detail-id {
@@ -703,7 +937,7 @@ function onEvoError(e: any) {
 }
 
 .detail-measurements {
-  @apply flex justify-center gap-8 mt-4;
+  @apply flex justify-center gap-8 mt-3;
 }
 
 .measure-item {
@@ -783,7 +1017,19 @@ function onEvoError(e: any) {
 }
 
 .evo-chain-flow {
-  @apply flex flex-col items-center gap-1;
+  @apply flex flex-col sm:flex-row sm:justify-center items-center gap-1 sm:gap-3;
+}
+
+.evo-chain-flow.is-branched {
+  @apply sm:flex-col;
+}
+
+.evo-arrow-right {
+  @apply hidden sm:block;
+}
+
+.evo-arrow-down {
+  @apply sm:hidden;
 }
 
 .evo-node {
@@ -870,7 +1116,13 @@ function onEvoError(e: any) {
 }
 
 .moves-table-wrapper {
-  @apply overflow-x-auto;
+  @apply overflow-auto;
+  max-height: 26rem;
+}
+
+.moves-table thead th {
+  @apply sticky top-0;
+  background: var(--bg-secondary);
 }
 
 .moves-table {

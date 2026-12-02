@@ -141,26 +141,6 @@ function onEnter(el, done) {
 // }
 </script>
 <style lang="postcss">
-:root {
-  --normal: #a8a77a;
-  --fire: #ee8130;
-  --water: #6390f0;
-  --electric: #f7d02c;
-  --grass: #7ac74c;
-  --ice: #96d9d6;
-  --fighting: #c22e28;
-  --poison: #a33ea1;
-  --ground: #e2bf65;
-  --flying: #a98ff3;
-  --psychic: #f95587;
-  --bug: #a6b91a;
-  --rock: #b6a136;
-  --ghost: #735797;
-  --dragon: #6f35fc;
-  --dark: #705746;
-  --steel: #b7b7ce;
-  --fairy: #d685ad;
-}
 .card {
   @apply block p-3 w-80 h-52 bg-white rounded-lg border border-gray-200 shadow-md hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 my-10 mx-auto relative flex flex-row justify-center;
 }
