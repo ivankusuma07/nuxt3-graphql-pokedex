@@ -60,9 +60,9 @@
           <span
             v-for="t in poke.type"
             :key="t.id"
-            :class="`type-badge type-${t.pokemon_v2_type.name}`"
+            :class="`type-badge type-${t.type.name}`"
           >
-            {{ t.pokemon_v2_type.name }}
+            {{ t.type.name }}
           </span>
         </div>
         <div class="detail-measurements">
@@ -301,7 +301,7 @@ const { names, remember } = usePokemonNames()
 watch(
   data,
   () => {
-    const species = poke.value?.specy?.evo?.pokemon_v2_pokemonspecies || []
+    const species = poke.value?.specy?.evo?.pokemonspecies || []
     remember([
       poke.value,
       prevMon.value,
@@ -346,7 +346,7 @@ const genus = computed(() => {
 })
 
 const primaryType = computed(() => {
-  return poke.value?.type?.[0]?.pokemon_v2_type?.name || 'normal'
+  return poke.value?.type?.[0]?.type?.name || 'normal'
 })
 
 const height = computed(() => {
@@ -407,8 +407,8 @@ const toEvoDetail = (s: any) => {
 }
 
 const pokemonInChain = computed(() => {
-  if (!poke.value?.specy?.evo?.pokemon_v2_pokemonspecies) return null
-  const all = poke.value.specy.evo.pokemon_v2_pokemonspecies
+  if (!poke.value?.specy?.evo?.pokemonspecies) return null
+  const all = poke.value.specy.evo.pokemonspecies
   if (!all.length) return null
 
   const map: Record<number, any> = {}
@@ -444,7 +444,7 @@ const typeEffectiveness = computed(() => {
   const combined: Record<string, number> = {}
   for (const t of allTypes) combined[t] = 1
   for (const t of poke.value.type) {
-    const effs = t.pokemon_v2_type.efficacy || []
+    const effs = t.type.efficacy || []
     for (const e of effs) {
       const atkName = e.attacking_type?.name
       if (atkName && combined[atkName] != null) {
@@ -514,7 +514,7 @@ const forms = computed(() => {
   if (!fm?.length) return []
   return fm.map((f: any) => ({
     ...f,
-    displayName: f.pokemon_v2_pokemonformnames?.[0]?.name || f.form_name || f.name
+    displayName: f.pokemonformnames?.[0]?.name || f.form_name || f.name
   }))
 })
 

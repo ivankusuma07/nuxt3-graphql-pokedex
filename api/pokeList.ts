@@ -2,18 +2,18 @@ import gql from 'graphql-tag'
 
 export const GET_POKEMON_LIST = gql`
   query pokeAPIquery($limit: Int!, $offset: Int = 0) {
-    pokemon: pokemon_v2_pokemon(limit: $limit, offset: $offset, order_by: { id: asc }) {
+    pokemon: pokemon(limit: $limit, offset: $offset, order_by: { id: asc }) {
       id
       name
       order
-      type: pokemon_v2_pokemontypes {
+      type: pokemontypes {
         type_id
         id
-        pokemon_v2_type {
+        type {
           name
         }
       }
-      image: pokemon_v2_pokemonsprites {
+      image: pokemonsprites {
         sprites
       }
     }
@@ -22,7 +22,7 @@ export const GET_POKEMON_LIST = gql`
 
 export const GET_POKEMON_LIST_BY_NAME = gql`
   query pokeAPIquerySearch($name: String!, $limit: Int!, $offset: Int = 0) {
-    pokemon: pokemon_v2_pokemon(
+    pokemon: pokemon(
       where: { name: { _ilike: $name } }
       limit: $limit
       offset: $offset
@@ -31,14 +31,14 @@ export const GET_POKEMON_LIST_BY_NAME = gql`
       id
       name
       order
-      type: pokemon_v2_pokemontypes {
+      type: pokemontypes {
         type_id
         id
-        pokemon_v2_type {
+        type {
           name
         }
       }
-      image: pokemon_v2_pokemonsprites {
+      image: pokemonsprites {
         sprites
       }
     }
@@ -48,73 +48,73 @@ export const GET_POKEMON_LIST_BY_NAME = gql`
 export const GET_DETAIL_POKEMON = gql`
   query pokeAPIqueryDetail($id: Int!) {
     # IDs aren't contiguous (alternate forms start at 10001), so look up the real neighbours
-    prev: pokemon_v2_pokemon(where: { id: { _lt: $id } }, order_by: { id: desc }, limit: 1) {
+    prev: pokemon(where: { id: { _lt: $id } }, order_by: { id: desc }, limit: 1) {
       id
       name
     }
-    next: pokemon_v2_pokemon(where: { id: { _gt: $id } }, order_by: { id: asc }, limit: 1) {
+    next: pokemon(where: { id: { _gt: $id } }, order_by: { id: asc }, limit: 1) {
       id
       name
     }
-    pokemon: pokemon_v2_pokemon(where: { id: { _eq: $id } }) {
+    pokemon: pokemon(where: { id: { _eq: $id } }) {
       name
       id
       height
       weight
       base_experience
-      type: pokemon_v2_pokemontypes {
+      type: pokemontypes {
         id
-        pokemon_v2_type {
+        type {
           name
-          efficacy: pokemonV2TypeefficaciesByTargetTypeId {
+          efficacy: TypeefficaciesByTargetTypeId {
             damage_factor
-            attacking_type: pokemon_v2_type {
+            attacking_type: type {
               name
             }
           }
         }
       }
-      image: pokemon_v2_pokemonsprites {
+      image: pokemonsprites {
         sprites
       }
-      stats: pokemon_v2_pokemonstats {
+      stats: pokemonstats {
         base_stat
         effort
-        stat: pokemon_v2_stat {
+        stat: stat {
           name
         }
       }
-      abilities: pokemon_v2_pokemonabilities(order_by: { slot: asc }) {
+      abilities: pokemonabilities(order_by: { slot: asc }) {
         is_hidden
         slot
-        ability: pokemon_v2_ability {
+        ability: ability {
           name
         }
       }
-      moves: pokemon_v2_pokemonmoves(
+      moves: pokemonmoves(
         distinct_on: move_id
         limit: 20
         order_by: [{ move_id: asc }, { level: asc }]
       ) {
         level
-        move: pokemon_v2_move {
+        move: move {
           name
           accuracy
           power
           pp
-          type: pokemon_v2_type {
+          type: type {
             name
           }
         }
       }
-      forms: pokemon_v2_pokemonforms(where: { is_default: { _eq: false } }) {
+      forms: pokemonforms(where: { is_default: { _eq: false } }) {
         form_name
         is_mega
-        pokemon_v2_pokemonformnames(where: { language_id: { _eq: 9 } }) {
+        pokemonformnames(where: { language_id: { _eq: 9 } }) {
           name
         }
       }
-      specy: pokemon_v2_pokemonspecy {
+      specy: pokemonspecy {
         id
         base_happiness
         capture_rate
@@ -125,44 +125,44 @@ export const GET_DETAIL_POKEMON = gql`
         is_mythical
         has_gender_differences
         evolves_from_species_id
-        evo: pokemon_v2_evolutionchain {
+        evo: evolutionchain {
           id
-          pokemon_v2_pokemonspecies(order_by: { id: asc }) {
+          pokemonspecies(order_by: { id: asc }) {
             id
             name
             evolves_from_species_id
-            mons: pokemon_v2_pokemons {
+            mons: pokemons {
               id
-              sprite: pokemon_v2_pokemonsprites {
+              sprite: pokemonsprites {
                 sprites
               }
             }
-            evo_detail: pokemon_v2_pokemonevolutions {
+            evo_detail: pokemonevolutions {
               min_level
-              trigger: pokemon_v2_evolutiontrigger {
+              trigger: evolutiontrigger {
                 name
               }
-              item: pokemon_v2_item {
+              item: item {
                 name
               }
-              known_move: pokemon_v2_move {
+              known_move: move {
                 name
               }
             }
           }
         }
-        egg_groups: pokemon_v2_pokemonegggroups {
-          egg_group: pokemon_v2_egggroup {
+        egg_groups: pokemonegggroups {
+          egg_group: egggroup {
             name
           }
         }
-        flavor_texts: pokemon_v2_pokemonspeciesflavortexts(
+        flavor_texts: pokemonspeciesflavortexts(
           where: { language_id: { _eq: 9 } }
           limit: 1
         ) {
           flavor_text
         }
-        genus: pokemon_v2_pokemonspeciesnames {
+        genus: pokemonspeciesnames {
           genus
           language_id
         }

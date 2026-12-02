@@ -10,7 +10,7 @@
     >
       <div v-for="mons in props.datas" :key="mons.id">
         <nuxt-link :to="`/detail/${mons.id}`" no-prefetch>
-          <div :class="`card ${mons.type[0].pokemon_v2_type.name}-bg`">
+          <div :class="`card ${mons.type[0].type.name}-bg`">
             <div class="poke-img">
               <img
                 v-if="mons.image[0].sprites.other['official-artwork'].front_default"
@@ -29,9 +29,9 @@
                 alt=""
               />
             </div>
-            <div :class="`card-title ${mons.type[0].pokemon_v2_type.name}-card-bg`">
+            <div :class="`card-title ${mons.type[0].type.name}-card-bg`">
               <div class="card-title-poke-text">
-                <div :class="`${mons.type[0].pokemon_v2_type.name}`">
+                <div :class="`${mons.type[0].type.name}`">
                   {{ num(mons.id) }}
                 </div>
                 <div class="truncate">
@@ -58,7 +58,7 @@
       </div>
     </div> -->
 
-      <!-- {{ props.datas.pokemon_v2_pokemonsprites[0].sprites }} -->
+      <!-- {{ props.datas.pokemonsprites[0].sprites }} -->
     </TransitionGroup>
   </client-only>
 </template>
@@ -104,7 +104,7 @@ function onError(e: any) {
 
 // const type = computed(() => {
 //   let a
-//   a = props.datas.map((item) => item.type[0].pokemon_v2_type.name)
+//   a = props.datas.map((item) => item.type[0].type.name)
 //   // console.log(a)
 //   return a
 // })
